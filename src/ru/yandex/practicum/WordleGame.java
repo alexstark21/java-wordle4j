@@ -102,11 +102,9 @@ public class WordleGame {
 
                 if (status == '+') {
                     if (word.charAt(i) != letter) return false;
-                }
-                else if (status == '^') {
+                } else if (status == '^') {
                     if (word.indexOf(letter) == -1 || word.charAt(i) == letter) return false;
-                }
-                else if (status == '-') {
+                } else if (status == '-') {
                     boolean isLetterUsedElsewhere = false;
                     for (int j = 0; j < result.length(); j++) {
                         if (guess.charAt(j) == letter && result.charAt(j) != '-') {
