@@ -2,7 +2,7 @@ package ru.yandex.practicum.exceptions;
 
 public class EmptyDictionaryException extends WordleSystemException {
 
-    public EmptyDictionaryException(final String message) {
+    public EmptyDictionaryException(String message) {
         super(message);
     }
 }
