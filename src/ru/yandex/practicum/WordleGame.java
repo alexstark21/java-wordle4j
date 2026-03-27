@@ -105,7 +105,6 @@ public class WordleGame {
         if (possible.isEmpty()) {
             throw new HintNotFound("Подсказка не найдена");
         }
-        System.out.println(possible);
         return possible.get(random.nextInt(possible.size()));
     }
 
