@@ -44,12 +44,7 @@ public class WordleDictionary {
     public boolean contains(String word) {
         if (word == null) return false;
         word = word.toLowerCase().trim();
-        for (String w : words) {
-            if (w.equals(word)) {
-                return true;
-            }
-        }
-        return false;
+        return words.contains(word);
     }
 
     public String compare(String guess, String answer) {

@@ -24,19 +24,21 @@ public class WordleGame {
     private int steps;
     private WordleDictionary dictionary;
     private PrintWriter logger;
-    private boolean over;
-    private Map<String, String> history = new LinkedHashMap<>();
+    Set<Character> absentLetters = new HashSet<>();
+    Set<Character> presentLetters = new HashSet<>();
+    List<Character> correctPositions;
+
     Random random = new Random();
 
     public WordleGame(PrintWriter logger, WordleDictionary dictionary) {
         this.logger = logger;
         this.dictionary = dictionary;
+        this.correctPositions = new ArrayList<>(Collections.nCopies(WordleDictionary.WORD_LENGTH, null));
         this.answer = getRandomWord();
     }
 
     private String getRandomWord() {
         List<String> words = dictionary.getWords();
-        Random random = new Random();
         String word = words.get(random.nextInt(words.size()));
         return word;
     }
@@ -53,12 +55,29 @@ public class WordleGame {
         }
 
         result = dictionary.compare(guess, answer);
-        history.put(guess, result);
-        steps++;
 
-        if (guess.equals(answer) || steps == MAX_STEPS) {
-            over = true;
+        for (int i = 0; i < result.length(); i++) {
+            char letter = guess.charAt(i);
+            char status = result.charAt(i);
+
+            if (status == '+') {
+                correctPositions.set(i, letter);
+                presentLetters.add(letter);
+            }
+
+            if (status == '^') {
+                presentLetters.add(letter);
+            }
         }
+
+        for (int i = 0; i < result.length(); i++) {
+            char letter = guess.charAt(i);
+            if (result.charAt(i) == '-' && !presentLetters.contains(letter)) {
+                absentLetters.add(letter);
+            }
+        }
+
+        steps++;
 
         return result;
     }
@@ -80,48 +99,48 @@ public class WordleGame {
         List<String> possible = new ArrayList<>();
 
         for (String word : dictionary.getWords()) {
-            if (history.containsKey(word)) continue;
             if (isPossible(word)) possible.add(word);
         }
 
         if (possible.isEmpty()) {
             throw new HintNotFound("Подсказка не найдена");
         }
-
+        System.out.println(possible);
         return possible.get(random.nextInt(possible.size()));
     }
 
     private boolean isPossible(String word) {
-        for (Map.Entry<String, String> entry : history.entrySet()) {
-            String guess = entry.getKey();
-            String result = entry.getValue();
 
-            for (int i = 0; i < word.length(); i++) {
-                char status = result.charAt(i);
-                char letter = guess.charAt(i);
-
-                if (status == '+') {
-                    if (word.charAt(i) != letter) return false;
-                } else if (status == '^') {
-                    if (word.indexOf(letter) == -1 || word.charAt(i) == letter) return false;
-                } else if (status == '-') {
-                    boolean isLetterUsedElsewhere = false;
-                    for (int j = 0; j < result.length(); j++) {
-                        if (guess.charAt(j) == letter && result.charAt(j) != '-') {
-                            isLetterUsedElsewhere = true;
-                            break;
-                        }
-                    }
-
-                    if (isLetterUsedElsewhere) {
-                        if (word.charAt(i) == letter) return false;
-                    } else {
-                        if (word.indexOf(letter) != -1) return false;
-                    }
-                }
+        for (int i = 0; i < correctPositions.size(); i++) {
+            Character correctChar = correctPositions.get(i);
+            if (correctChar != null && word.charAt(i) != correctChar) {
+                return false;
             }
         }
+
+        for (int i = 0; i < word.length(); i++) {
+            if (absentLetters.contains(word.charAt(i))) {
+                return false;
+            }
+        }
+
+        for (Character letter : presentLetters) {
+            if (word.indexOf(letter) == -1) {
+                return false;
+            }
+        }
+
         return true;
+    }
+
+    public void reset() {
+        this.steps = 0;
+        this.answer = getRandomWord();
+        this.absentLetters.clear();
+        this.presentLetters.clear();
+        Collections.fill(this.correctPositions, null);
+
+        logger.println("Игра сброшена. Загадано новое слово.");
     }
 
     public String getAnswer() {
@@ -130,9 +149,5 @@ public class WordleGame {
 
     public int getSteps() {
         return steps;
-    }
-
-    public boolean isOver() {
-        return over;
     }
 }

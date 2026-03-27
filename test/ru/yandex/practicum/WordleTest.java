@@ -73,7 +73,6 @@ class WordleTest {
     void userShouldWinWhenGuessCorrect() throws WordleGameException {
         String answer = game.getAnswer();
         String result = game.makeGuess(answer);
-        assertTrue(game.isOver());
         assertEquals(1, game.getSteps());
         assertEquals("+++++", result);
     }

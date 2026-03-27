@@ -2,10 +2,8 @@ package ru.yandex.practicum;
 
 import ru.yandex.practicum.exceptions.*;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 /*
@@ -32,8 +30,8 @@ public class Wordle {
 
     private static void initLog() throws LogCreateException {
         try {
-            FileWriter fw = new FileWriter("wordle.log", true);
-            logger = new PrintWriter(new BufferedWriter(fw), true);
+            logger = new PrintWriter(new OutputStreamWriter(new FileOutputStream("wordle.log", true),
+                    StandardCharsets.UTF_8), true);
             logger.println();
         } catch (IOException e) {
             throw new LogCreateException("Не могу создать лог: " + e.getMessage());
@@ -42,21 +40,28 @@ public class Wordle {
 
     private static void play(WordleGame game) {
         scanner = new Scanner(System.in);
-        while (!game.isOver()) {
+        System.out.println("reset - сбросить состояние игры");
+        while (true) {
             String input = scanner.nextLine();
+
+            if (input.equalsIgnoreCase("reset")) {
+                game.reset();
+                System.out.println("Игра сброшена!");
+                continue;
+            }
 
             try {
                 input = game.makeInputSuitable(input);
-                if (input.isEmpty() && !game.isOver()) {
+                if (input.isEmpty()) {
                     input = game.getHint();
                 }
                 String guess = game.makeGuess(input);
                 System.out.println("> " + input);
                 System.out.println("> " + guess);
-                if (game.isOver() && input.equals(game.getAnswer())) {
+                if (input.equals(game.getAnswer())) {
                     System.out.println("Победа! Попыток: " + game.getSteps());
                     return;
-                } else if (game.isOver() && !input.equals(game.getAnswer())) {
+                } else if (game.getSteps() >= WordleGame.MAX_STEPS) {
                     System.out.println("Поражение. Ответ: " + game.getAnswer());
                     return;
                 }

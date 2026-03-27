@@ -30,9 +30,16 @@ public class WordleDictionaryLoader {
 
         Path path = Paths.get(fileName);
         List<String> words = new ArrayList<>();
+
+        if (!Files.exists(path)) {
+            logger.println("Ошибка: файл " + fileName + " не найден.");
+            throw new DictionaryLoadException("Файл словаря отсутствует: " + fileName);
+        }
+
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             String line;
             while ((line = reader.readLine()) != null) {
+                line = line.trim();
                 if (!line.isEmpty()) {
                     words.add(line);
                 } else {
